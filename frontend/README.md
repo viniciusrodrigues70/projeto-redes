@@ -1,16 +1,22 @@
-# React + Vite
+# Interface web do Ludo
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A interface foi criada com React e Vite. Por enquanto, ela apresenta uma demonstração visual do tabuleiro, dos jogadores e do dado; ainda não se conecta ao servidor do backend.
 
-Currently, two official plugins are available:
+## Executar localmente
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Instale o Node.js e, nesta pasta, rode:
 
-## React Compiler
+```bash
+npm install
+npm run dev
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Abra no navegador o endereço local informado pelo Vite.
 
-## Expanding the Oxlint configuration
+## Outros comandos
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+```bash
+npm run build    # Gera a versão de produção
+npm run preview  # Abre uma prévia da versão gerada
+npm run lint     # Analisa o código
+```
