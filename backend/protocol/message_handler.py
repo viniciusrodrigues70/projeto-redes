@@ -48,7 +48,10 @@ class MessageHandler:
             return None, self._error("O campo 'piece_id' deve ser texto ou número.")
 
         return message, None
-
+    
+    def encode(self, data: dict) -> str:
+        return json.dumps(data)
+    
     @staticmethod
     def _error(message):
         return {"type": ERROR, "message": message}
