@@ -1,51 +1,28 @@
 # Ludo Multiplayer
 
-Projeto de Ludo desenvolvido em Python e React para a disciplina de Fundamentos de Sistemas Operacionais e Redes, no IFAL.
-
-O repositório está em desenvolvimento. O servidor já aceita conexões TCP e permite criar e entrar em salas. A interface web mostra uma demonstração visual do tabuleiro; ela ainda não se comunica com o servidor. A lógica completa das partidas está sendo desenvolvida pela equipe.
-
-## Organização
-
-```text
-projeto-redes/
-├── backend/
-│   ├── client/       # Cliente de terminal
-│   ├── docs/         # Documentação do projeto
-│   ├── models/       # Modelos e regras do jogo
-│   ├── protocol/     # Mensagens trocadas pela rede
-│   ├── server/       # Servidor TCP e gerenciamento de salas
-│   └── tests/        # Testes do backend
-├── frontend/
-│   └── src/
-│       ├── components/  # Partes da interface
-│       ├── pages/       # Telas
-│       └── styles/      # Estilos
-└── README.md
-```
-
-Alguns arquivos de modelos, documentação e testes ainda estão vazios enquanto a equipe trabalha neles.
+Jogo de Ludo para 2 a 4 pessoas. O servidor em Python controla as salas e as regras; a interface em React se conecta a ele pela rede.
 
 ## Requisitos
 
-- Python 3
-- Node.js e npm, para executar a interface web
+- Python 3.10 ou mais recente
+- Node.js e npm
 
-O backend usa apenas a biblioteca padrão do Python no momento. O arquivo `backend/requirements.txt` está vazio.
+O servidor usa somente bibliotecas que já vêm com o Python.
 
-## Executar o servidor
+## Iniciar o servidor
 
-No terminal, entre na pasta do backend:
+Em um terminal, na pasta do projeto:
 
 ```bash
 cd backend
 python -m server.server
 ```
 
-O servidor escuta na porta `5000`. Para interrompê-lo, use `Ctrl+C`.
+O servidor escuta na porta `5000` e aceita conexões do cliente de terminal e da interface web.
 
-## Executar a interface web
+## Iniciar a interface web
 
-Em outro terminal, entre na pasta do frontend:
+Em outro terminal, na pasta do projeto:
 
 ```bash
 cd frontend
@@ -53,28 +30,36 @@ npm install
 npm run dev
 ```
 
-Abra no navegador o endereço local mostrado pelo Vite. A tela atual é demonstrativa: o tabuleiro, os jogadores e o dado ainda não estão conectados ao servidor.
+Abra o endereço local mostrado pelo Vite. Para jogar em mais de um computador na mesma rede, abra esse endereço pelo computador do servidor usando o IP da máquina que está executando o Vite. O Vite fica disponível na rede local e a interface usa o mesmo nome de host na porta `5000` para chegar ao servidor.
+
+Se o servidor estiver em outro computador, configure `VITE_SERVER_HOST` antes de iniciar o Vite. Se ele usar outra porta, configure também `VITE_SERVER_PORT`.
+
+## Jogar
+
+1. Digite seu nome e crie uma sala ou informe o código de uma sala existente.
+2. Compartilhe o código da sala com os outros jogadores.
+3. Com pelo menos dois jogadores, o anfitrião inicia a partida.
+4. Na sua vez, lance o dado e clique em uma peça destacada para movê-la.
+
+As peças saem da base com 6, capturas devolvem peças adversárias à base, e é preciso tirar o valor exato para chegar ao centro. Tirar 6, capturar uma peça ou levar uma peça ao centro concede turno extra. Três resultados 6 seguidos encerram o turno.
 
 ## Cliente de terminal
 
-O cliente está em desenvolvimento. Ele pode ser iniciado a partir da pasta `backend` com:
+O cliente de terminal também pode entrar nas salas e jogar. Inicie o servidor e, em outro terminal, execute:
 
 ```bash
+cd backend
 python -m client.client
 ```
 
-A comunicação entre cliente e servidor ainda está sendo integrada. As mensagens de rede usam nomes como `CREATE_ROOM` e `JOIN_ROOM`; esses nomes fazem parte do protocolo e devem permanecer iguais nos dois lados.
+Comandos: `criar`, `entrar CODIGO`, `iniciar`, `rolar`, `mover NUMERO` (use 0 a 3) e `sair`.
 
-## Equipe
+## Testes do servidor
 
-Projeto desenvolvido por cinco integrantes do curso Técnico em Desenvolvimento de Sistemas do IFAL:
+Na pasta `backend`, execute:
 
-- Vinícius Rodrigues da Silva
-- Álefe Matheus Silva dos Santos
-- Pablo Vinícius Costa Veiga
-- Shayane Graziele da Silva
-- João Vitor Matias Ferreira
+```bash
+python -m unittest discover -s tests
+```
 
-**Disciplina:** Fundamentos de Sistemas Operacionais e Redes  
-**Professor:** Dr. Leonardo Medeiros  
-**Instituição:** Instituto Federal de Alagoas (IFAL) — Campus Maceió
+Os testes usam apenas `unittest`, que faz parte do Python.

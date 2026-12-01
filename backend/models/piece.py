@@ -2,7 +2,7 @@ class Piece:
     """Representa uma das 4 peças de um jogador no Ludo."""
 
     BASE_POSITION = -1
-    MAIN_TRACK_STEPS = 51     # Passos antes de entrar na reta final (0 a 50 = 51 casas)
+    MAIN_TRACK_STEPS = 51     # Passos antes de entrar na reta final (0 a 50)
     HOME_STRETCH_END = 56     # Última casa da reta final antes do centro
     GOAL_POSITION = 57        # Centro do tabuleiro (peça concluída)
 

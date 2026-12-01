@@ -34,7 +34,10 @@ class LudoGame:
         """Avança o turno para o próximo jogador ativo e reinicia o dado."""
         self.dice.reset_turn()
         self.awaiting_move = False
-        self.current_turn_index = (self.current_turn_index + 1) % len(self.players)
+        for _ in self.players:
+            self.current_turn_index = (self.current_turn_index + 1) % len(self.players)
+            if self.current_player.connected:
+                break
 
     def roll_dice(self, player_id: str) -> dict:
         """

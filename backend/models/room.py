@@ -28,6 +28,10 @@ class Room:
         return len(self.players) == 0
 
     @property
+    def players_ids(self) -> list[str]:
+        return [player.id for player in self.players]
+
+    @property
     def status(self) -> str:
         if self.game is None:
             return "waiting"

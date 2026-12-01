@@ -207,6 +207,34 @@
     box-shadow var(--transition-smooth),
     filter var(--transition-fast);
   z-index: 2;
+  padding: 0;
+  cursor: pointer;
+}
+
+.ludo-piece:disabled {
+  cursor: default;
+}
+
+.ludo-piece--small {
+  width: 78%;
+  height: 78%;
+}
+
+.ludo-piece--movable {
+  cursor: pointer;
+  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.25), 0 4px 8px rgba(15, 23, 42, 0.25);
+}
+
+.board-piece-cell {
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.board-piece-cell .ludo-piece {
+  pointer-events: auto;
 }
 
 .ludo-piece::after {
@@ -315,6 +343,9 @@
   box-shadow: 0 3px 10px rgba(15, 23, 42, 0.2);
   color: #334155;
   pointer-events: none;
+  font-size: clamp(6px, 1vw, 11px);
+  font-weight: 800;
+  letter-spacing: 0.04em;
 }
 
 .board-center-emblem svg {

@@ -5,21 +5,34 @@ const BASES = [
   { color: 'blue', label: 'Azul', gridRow: '10 / 16', gridColumn: '1 / 7' },
 ];
 
+// Caminho da trilha principal, começando na saída vermelha.
+const TRACK_PATH = [
+  [6, 1], [6, 2], [6, 3], [6, 4], [6, 5], [5, 6], [4, 6], [3, 6], [2, 6],
+  [1, 6], [0, 6], [0, 7], [0, 8], [1, 8], [2, 8], [3, 8], [4, 8], [5, 8],
+  [6, 9], [6, 10], [6, 11], [6, 12], [6, 13], [6, 14], [7, 14], [8, 14],
+  [8, 13], [8, 12], [8, 11], [8, 10], [8, 9], [9, 8], [10, 8], [11, 8],
+  [12, 8], [13, 8], [14, 8], [14, 7], [14, 6], [13, 6], [12, 6], [11, 6],
+  [10, 6], [9, 6], [8, 5], [8, 4], [8, 3], [8, 2], [8, 1], [8, 0], [7, 0],
+  [6, 0],
+];
+
 const START_CELLS = {
-  '6,1': { color: 'red', direction: 'right', label: 'Saída Vermelho' },
-  '1,8': { color: 'green', direction: 'down', label: 'Saída Verde' },
-  '8,13': { color: 'yellow', direction: 'left', label: 'Saída Amarelo' },
-  '13,6': { color: 'blue', direction: 'up', label: 'Saída Azul' },
+  '6,1': 'red',
+  '1,8': 'green',
+  '8,13': 'yellow',
+  '13,6': 'blue',
 };
 
-const ENTRY_CELLS = {
-  '7,0': { color: 'red', direction: 'right' },
-  '0,7': { color: 'green', direction: 'down' },
-  '7,14': { color: 'yellow', direction: 'left' },
-  '14,7': { color: 'blue', direction: 'up' },
-};
+const SAFE_CELLS = new Set([
+  '6,1', '1,8', '8,13', '13,6', '2,6', '6,12', '12,8', '8,2',
+]);
 
-const SAFE_CELLS = new Set(['2,6', '6,12', '12,8', '8,2']);
+const HOME_PATHS = {
+  red: [[7, 1], [7, 2], [7, 3], [7, 4], [7, 5], [7, 6]],
+  green: [[1, 7], [2, 7], [3, 7], [4, 7], [5, 7], [6, 7]],
+  yellow: [[7, 13], [7, 12], [7, 11], [7, 10], [7, 9], [7, 8]],
+  blue: [[13, 7], [12, 7], [11, 7], [10, 7], [9, 7], [8, 7]],
+};
 
 function isInsideBase(row, col) {
   const inTop = row >= 0 && row <= 5;
@@ -33,7 +46,7 @@ function isInsideCenter(row, col) {
   return row >= 6 && row <= 8 && col >= 6 && col <= 8;
 }
 
-function getHomePathColor(row, col) {
+function homeColorAt(row, col) {
   if (row === 7 && col >= 1 && col <= 5) return 'red';
   if (col === 7 && row >= 1 && row <= 5) return 'green';
   if (row === 7 && col >= 9 && col <= 13) return 'yellow';
@@ -41,114 +54,58 @@ function getHomePathColor(row, col) {
   return null;
 }
 
-function ArrowIcon({ direction }) {
-  const rotations = {
-    right: 0,
-    down: 90,
-    left: 180,
-    up: 270,
-  };
-
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      style={{ transform: `rotate(${rotations[direction]}deg)` }}
-      aria-hidden="true"
-    >
-      <path d="M5 12h14" />
-      <path d="m13 6 6 6-6 6" />
-    </svg>
-  );
+function getPieceCell(player, piece) {
+  if (piece.finished) return [7, 7];
+  if (piece.in_home_stretch) {
+    const path = HOME_PATHS[player.color];
+    return path[Math.max(0, Math.min(piece.steps - 51, path.length - 1))];
+  }
+  if (piece.board_position !== null && piece.board_position !== undefined) {
+    return TRACK_PATH[piece.board_position];
+  }
+  return null;
 }
 
-function StarIcon() {
+function PieceButton({ player, piece, selected, movable, onSelect, small = false }) {
+  const key = `${player.id}:${piece.id}`;
   return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-    >
-      <path d="M12 2.75 14.85 8.53l6.38.93-4.61 4.5 1.09 6.35L12 17.3l-5.71 3.01 1.09-6.35-4.61-4.5 6.38-.93L12 2.75Z" />
-    </svg>
-  );
-}
-
-function CenterEmblemIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
-      <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
-      <path d="M4 22h16" />
-      <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
-      <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
-      <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
-    </svg>
+    <button
+      type="button"
+      className={`ludo-piece ludo-piece--${player.color} ${
+        selected ? 'ludo-piece--selected' : ''
+      } ${small ? 'ludo-piece--small' : ''} ${movable ? 'ludo-piece--movable' : ''}`}
+      onClick={() => onSelect(player.id, piece.id)}
+      disabled={!movable}
+      aria-label={`Peça ${piece.id + 1} de ${player.name}`}
+      aria-pressed={selected}
+      title={movable ? 'Clique para mover esta peça' : `Peça ${piece.id + 1}`}
+      data-piece-key={key}
+    />
   );
 }
 
 function buildTrackCells() {
   const cells = [];
-
   for (let row = 0; row < 15; row += 1) {
     for (let col = 0; col < 15; col += 1) {
-      if (isInsideBase(row, col) || isInsideCenter(row, col)) {
-        continue;
-      }
-
+      if (isInsideBase(row, col) || isInsideCenter(row, col)) continue;
       const key = `${row},${col}`;
-      const startInfo = START_CELLS[key];
-      const entryInfo = ENTRY_CELLS[key];
-      const homeColor = getHomePathColor(row, col);
-      const isSafe = SAFE_CELLS.has(key);
-
-      const cellColor = startInfo?.color || homeColor;
-      const classes = ['board-cell'];
-      if (cellColor) classes.push(`board-cell--${cellColor}`);
-      if (isSafe) classes.push('board-cell--safe');
-
+      const startColor = START_CELLS[key];
+      const homeColor = homeColorAt(row, col);
+      const safe = SAFE_CELLS.has(key);
+      const color = startColor || homeColor;
       cells.push(
         <div
           key={key}
-          className={classes.join(' ')}
+          className={`board-cell ${color ? `board-cell--${color}` : ''} ${safe ? 'board-cell--safe' : ''}`}
           style={{ gridRow: row + 1, gridColumn: col + 1 }}
-          title={startInfo?.label || (isSafe ? 'Casa segura' : undefined)}
+          title={startColor ? `Saída ${startColor}` : safe ? 'Casa segura' : undefined}
         >
-          {startInfo && (
-            <span className="cell-icon cell-icon--start">
-              <ArrowIcon direction={startInfo.direction} />
-            </span>
-          )}
-          {!startInfo && isSafe && (
-            <span className="cell-icon cell-icon--star">
-              <StarIcon />
-            </span>
-          )}
-          {!startInfo && !isSafe && entryInfo && (
-            <span
-              className="cell-icon cell-icon--entry"
-              style={{ color: `var(--${entryInfo.color})` }}
-            >
-              <ArrowIcon direction={entryInfo.direction} />
-            </span>
-          )}
-        </div>
+          {safe && <span className="cell-icon cell-icon--star" aria-hidden="true">★</span>}
+        </div>,
       );
     }
   }
-
   return cells;
 }
 
@@ -157,57 +114,52 @@ const TRACK_CELLS = buildTrackCells();
 export default function Board({
   players,
   activePlayerId,
-  selectedPieceId,
+  selectedPiece,
+  movablePieceIds,
   onSelectPiece,
 }) {
-  const playersByColor = Object.fromEntries(
-    players.map((player) => [player.color, player])
-  );
+  const playersByColor = Object.fromEntries(players.map((player) => [player.color, player]));
+  const boardPieces = [];
+
+  for (const player of players) {
+    for (const piece of player.pieces) {
+      if (piece.in_base) continue;
+      const cell = getPieceCell(player, piece);
+      if (!cell) continue;
+      boardPieces.push({ player, piece, row: cell[0], col: cell[1] });
+    }
+  }
 
   return (
     <div className="board-frame">
-      <div
-        className="ludo-board"
-        role="grid"
-        aria-label="Tabuleiro de Ludo"
-      >
+      <div className="ludo-board" role="grid" aria-label="Tabuleiro de Ludo">
         {BASES.map((base) => {
           const player = playersByColor[base.color];
           const isActive = player?.id === activePlayerId;
-          const pieces = player?.pieces || [];
-
+          const basePieces = player?.pieces.filter((piece) => piece.in_base) || [];
           return (
             <div
               key={base.color}
-              className={`board-base board-base--${base.color} ${
-                isActive ? 'board-base--active' : ''
-              }`}
-              style={{
-                gridRow: base.gridRow,
-                gridColumn: base.gridColumn,
-              }}
+              className={`board-base board-base--${base.color} ${isActive ? 'board-base--active' : ''}`}
+              style={{ gridRow: base.gridRow, gridColumn: base.gridColumn }}
               aria-label={`Área inicial ${base.label}`}
             >
               <div className="base-yard">
                 {[0, 1, 2, 3].map((slotIndex) => {
-                  const piece = pieces[slotIndex];
-                  const isSelected = piece && piece.id === selectedPieceId;
-
+                  const piece = basePieces.find((item) => item.id === slotIndex);
+                  const movable = Boolean(
+                    player && player.id === activePlayerId &&
+                    movablePieceIds.includes(slotIndex),
+                  );
                   return (
-                    <div
-                      key={slotIndex}
-                      className={`base-slot base-slot--${base.color}`}
-                    >
-                      {piece && (
-                        <button
-                          type="button"
-                          className={`ludo-piece ludo-piece--${base.color} ${
-                            isSelected ? 'ludo-piece--selected' : ''
-                          }`}
-                          onClick={() => onSelectPiece(piece.id)}
-                          aria-label={`Selecionar peça ${slotIndex + 1} do jogador ${base.label}`}
-                          aria-pressed={isSelected}
-                          title={`Peça ${slotIndex + 1} (${base.label})`}
+                    <div key={slotIndex} className={`base-slot base-slot--${base.color}`}>
+                      {piece && player && (
+                        <PieceButton
+                          player={player}
+                          piece={piece}
+                          selected={selectedPiece?.playerId === player.id && selectedPiece.pieceId === piece.id}
+                          movable={movable}
+                          onSelect={onSelectPiece}
                         />
                       )}
                     </div>
@@ -219,29 +171,29 @@ export default function Board({
         })}
 
         {TRACK_CELLS}
-
-        <div
-          className="board-center"
-          style={{ gridRow: '7 / 10', gridColumn: '7 / 10' }}
-          aria-label="Área central de chegada"
-        >
-          <svg
-            className="board-center-svg"
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <polygon points="0,0 50,50 0,100" fill="var(--red)" />
-            <polygon points="0,0 100,0 50,50" fill="var(--green)" />
-            <polygon points="100,0 100,100 50,50" fill="var(--yellow)" />
-            <polygon points="0,100 50,50 100,100" fill="var(--blue)" />
-            <line x1="0" y1="0" x2="100" y2="100" stroke="#334155" strokeWidth="1.5" />
-            <line x1="100" y1="0" x2="0" y2="100" stroke="#334155" strokeWidth="1.5" />
-          </svg>
-          <div className="board-center-emblem">
-            <CenterEmblemIcon />
-          </div>
+        <div className="board-center" style={{ gridRow: '7 / 10', gridColumn: '7 / 10' }} aria-label="Centro do tabuleiro">
+          <div className="board-center-emblem">LUDO</div>
         </div>
+
+        {boardPieces.map(({ player, piece, row, col }) => {
+          const movable = player.id === activePlayerId && movablePieceIds.includes(piece.id);
+          return (
+            <div
+              key={`${player.id}:${piece.id}`}
+              className="board-piece-cell"
+              style={{ gridRow: row + 1, gridColumn: col + 1 }}
+            >
+              <PieceButton
+                player={player}
+                piece={piece}
+                selected={selectedPiece?.playerId === player.id && selectedPiece.pieceId === piece.id}
+                movable={movable}
+                onSelect={onSelectPiece}
+                small
+              />
+            </div>
+          );
+        })}
       </div>
     </div>
   );
